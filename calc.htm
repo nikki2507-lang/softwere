@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calc</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Trebuchet MS", "Comic Sans MS", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: pink;
+      padding: 20px;
+    }
+
+    .calculator {
+      width: 340px;
+      height: 620px;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      border: 3px solid rgba(255, 255, 255, 0.6);
+      border-radius: 28px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.15);
+      padding: 20px;
+    }
+
+    .title {
+      text-align: center;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #ff5d8f;
+      margin-bottom: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    .display {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: 20px;
+      background: #fff7fb;
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.08);
+      margin-bottom: 16px;
+      padding: 16px;
+      text-align: right;
+      font-size: 2rem;
+      color: #5b4b6b;
+      outline: none;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      height: 64px;
+      border: none;
+      border-radius: 18px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    button:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .num {
+      background: #ffffff;
+      color: #5b4b6b;
+    }
+
+    .operator {
+      background: #ffd2e3;
+      color: #b03060;
+    }
+
+    .action {
+      background: #c7f0ff;
+      color: #236b87;
+    }
+
+    .equal {
+      background: #ff9ec4;
+      color: white;
+      grid-column: span 2;
+    }
+
+    .zero {
+      grid-column: span 2;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.85rem;
+      color: #7b6b8d;
+    }
+
+    .title{
+        font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    }
+
+    .footer{
+        font-family: Arial, Helvetica, sans-serif;
+    }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <div class="title">Calculator ✿</div>
+    <input type="text" class="display" id="display" readonly />
+
+    <div class="buttons">
+      <button class="action" data-action="clear">AC</button>
+      <button class="action" data-action="delete">⌫</button>
+      <button class="operator" data-value="%">%</button>
+      <button class="operator" data-value="/">÷</button>
+
+      <button class="num" data-value="7">7</button>
+      <button class="num" data-value="8">8</button>
+      <button class="num" data-value="9">9</button>
+      <button class="operator" data-value="*">×</button>
+
+      <button class="num" data-value="4">4</button>
+      <button class="num" data-value="5">5</button>
+      <button class="num" data-value="6">6</button>
+      <button class="operator" data-value="-">−</button>
+
+      <button class="num" data-value="1">1</button>
+      <button class="num" data-value="2">2</button>
+      <button class="num" data-value="3">3</button>
+      <button class="operator" data-value="+">+</button>
+
+      <button class="num zero" data-value="0">0</button>
+      <button class="num" data-value=".">.</button>
+      <button class="equal" data-action="calculate">=</button>
+    </div>
+
+    <div class="footer">you can do this! ♡</div>
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+    const buttons = document.querySelectorAll("button");
+
+    function appendValue(value) {
+      const lastChar = display.value.slice(-1);
+      const operators = ["+", "-", "*", "/", "%"];
+
+      if (operators.includes(value) && operators.includes(lastChar)) {
+        display.value = display.value.slice(0, -1) + value;
+        return;
+      }
+
+      if (value === ".") {
+        const parts = display.value.split(/[-+*/%]/);
+        const currentPart = parts[parts.length - 1];
+        if (currentPart.includes(".")) return;
+      }
+
+      display.value += value;
+    }
+
+    function clearDisplay() {
+      display.value = "";
+    }
+
+    function deleteLast() {
+      display.value = display.value.slice(0, -1);
+    }
+
+    function calculateResult() {
+      try {
+        if (!display.value) return;
+        const result = eval(display.value);
+
+        if (!isFinite(result)) {
+          display.value = "Oops!";
+          return;
+        }
+
+        display.value = result;
+      } catch {
+        display.value = "Error";
+      }
+    }
+
+    buttons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const value = button.dataset.value;
+        const action = button.dataset.action;
+
+        if (value) appendValue(value);
+        if (action === "clear") clearDisplay();
+        if (action === "delete") deleteLast();
+        if (action === "calculate") calculateResult();
+      });
+    });
+
+    document.addEventListener("keydown", (e) => {
+      const allowedKeys = "0123456789.+-*/%";
+
+      if (allowedKeys.includes(e.key)) {
+        appendValue(e.key);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        calculateResult();
+      } else if (e.key === "Backspace") {
+        deleteLast();
+      } else if (e.key === "Escape") {
+        clearDisplay();
+      }
+    });
+  </script>
+</body>
+</html>
